@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>MuNET → RinNET 存档转换工具 (CHUNITHM SDHD)</title>
+  <style>
+    :root {
+      --bg-light: #f4f6f9;
+      --bg-dark: #111418;
+      --surface-light: #ffffff;
+      --surface-dark: #1b2028;
+      --surface-subtle-light: #f8fafc;
+      --surface-subtle-dark: #232a35;
+      --text-light: #18202c;
+      --text-dark: #e8edf4;
+      --muted-light: #5c6675;
+      --muted-dark: #9aa5b5;
+      --border-light: #d7dee8;
+      --border-dark: #323c4a;
+      --brand-light: #1d4ed8;
+      --brand-dark: #60a5fa;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #091322;
+      --error-light: #d93025;
+      --error-dark: #f87171;
+      --error-bg-light: #fce8e6;
+      --error-bg-dark: #3b191b;
+      --ok-light: #188038;
+      --ok-dark: #4ade80;
+      --ok-bg-light: #e8f5ec;
+      --ok-bg-dark: #132c1d;
+      --warn-bg-light: #fff8e1;
+      --warn-bg-dark: #2f2612;
+      --warn-border-light: #f0c36d;
+      --warn-border-dark: #785a1c;
+      --stripe-bg-light: rgba(217, 48, 37, 0.10);
+      --stripe-bg-dark: rgba(248, 113, 113, 0.14);
+      --stripe-border-light: rgba(217, 48, 37, 0.32);
+      --stripe-border-dark: rgba(248, 113, 113, 0.35);
+      --stripe-text-light: rgba(217, 48, 37, 0.72);
+      --stripe-text-dark: rgba(248, 113, 113, 0.78);
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+      --error: var(--error-light);
+      --error-bg: var(--error-bg-light);
+      --ok: var(--ok-light);
+      --ok-bg: var(--ok-bg-light);
+      --warn-bg: var(--warn-bg-light);
+      --warn-border: var(--warn-border-light);
+      --stripe-bg: var(--stripe-bg-light);
+      --stripe-border: var(--stripe-border-light);
+      --stripe-text: var(--stripe-text-light);
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+        --error: var(--error-dark);
+        --error-bg: var(--error-bg-dark);
+        --ok: var(--ok-dark);
+        --ok-bg: var(--ok-bg-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --warn-border: var(--warn-border-dark);
+        --stripe-bg: var(--stripe-bg-dark);
+        --stripe-border: var(--stripe-border-dark);
+        --stripe-text: var(--stripe-text-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+        --error: light-dark(var(--error-light), var(--error-dark));
+        --error-bg: light-dark(var(--error-bg-light), var(--error-bg-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --warn-border: light-dark(var(--warn-border-light), var(--warn-border-dark));
+        --stripe-bg: light-dark(var(--stripe-bg-light), var(--stripe-bg-dark));
+        --stripe-border: light-dark(var(--stripe-border-light), var(--stripe-border-dark));
+        --stripe-text: light-dark(var(--stripe-text-light), var(--stripe-text-dark));
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Microsoft YaHei UI", "PingFang SC", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.4rem;
+      line-height: 1.3;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .notice {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background-color: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      font-size: 0.9rem;
+    }
+
+    .notice strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    form {
+      display: grid;
+      gap: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    label,
+    .field-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .hint {
+      display: block;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .dropzone {
+      position: relative;
+      display: grid;
+      gap: 6px;
+      justify-items: center;
+      text-align: center;
+      padding: 24px 16px;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background-color: var(--surface-subtle);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone:focus-within,
+    .dropzone.is-dragover {
+      border-color: var(--brand);
+    }
+
+    .dropzone.is-loaded {
+      border-color: var(--ok);
+      background-color: var(--ok-bg);
+    }
+
+    .danger-zone {
+      display: grid;
+      gap: 8px;
+      justify-items: center;
+      text-align: center;
+      padding: 20px 16px;
+      border: 2px dashed var(--error);
+      border-radius: 12px;
+      background-color: var(--error-bg);
+      color: var(--error);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .danger-zone p {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.15rem;
+      line-height: 1.5;
+    }
+
+    .danger-text {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 2px;
+    }
+
+    .bg-warning-wall {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .bg-warning-wall[hidden] {
+      display: none;
+    }
+
+    .bg-warning-canvas {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 220vmax;
+      height: 220vmax;
+      transform: translate(-50%, -50%) rotate(-24deg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .bg-warning-row {
+      overflow: hidden;
+      white-space: nowrap;
+      border-top: 2px dashed var(--stripe-border);
+      border-bottom: 2px dashed var(--stripe-border);
+      background-color: var(--stripe-bg);
+      padding: 12px 0;
+    }
+
+    .bg-warning-track {
+      display: inline-flex;
+      width: max-content;
+      will-change: transform;
+      animation: bg-marquee 180s linear infinite;
+    }
+
+    .bg-warning-row.is-reverse .bg-warning-track {
+      animation-direction: reverse;
+      animation-duration: 210s;
+    }
+
+    .bg-warning-item {
+      display: inline-flex;
+      align-items: center;
+      padding-right: 64px;
+      color: var(--stripe-text);
+      font-weight: 900;
+      font-size: 1.8rem;
+      letter-spacing: 0.02em;
+    }
+
+    .bg-warning-item .danger-text {
+      text-decoration: underline;
+      text-underline-offset: 5px;
+      text-decoration-thickness: 3px;
+    }
+
+    @keyframes bg-marquee {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-warning-track {
+        animation: none;
+      }
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .dropzone-main {
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .dropzone-sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      word-break: break-all;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background-color: var(--surface-subtle);
+      color: var(--text);
+      font-size: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--error);
+      font-size: 0.875rem;
+    }
+
+    :is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--error) !important;
+      background-color: var(--error-bg) !important;
+    }
+
+    :is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    :is(:user-valid, .user-valid-fallback) {
+      border-color: var(--ok) !important;
+    }
+
+    .digit-counter {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    details.advanced {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      background-color: var(--surface-subtle);
+    }
+
+    details.advanced summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .advanced-body {
+      margin-top: 12px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      padding: 11px 18px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background-color: var(--brand);
+      color: var(--brand-text);
+    }
+
+    button.secondary {
+      background-color: var(--surface-subtle);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .status-banner {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      background-color: var(--surface-subtle);
+    }
+
+    .status-banner.is-error {
+      border-color: var(--error);
+      background-color: var(--error-bg);
+      color: var(--error);
+    }
+
+    .status-banner.is-ok {
+      border-color: var(--ok);
+      background-color: var(--ok-bg);
+    }
+
+    .summary-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      display: grid;
+      gap: 4px;
+      word-break: break-word;
+    }
+
+    .summary-list code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="bg-warning-wall" class="bg-warning-wall" aria-hidden="true" hidden>
+    <div id="bg-warning-canvas" class="bg-warning-canvas"></div>
+  </div>
+  <main class="container">
+    <header class="card">
+      <div class="badges">
+        <span class="badge">CHUNITHM (SDHD)</span>
+        <span class="badge">纯本地离线转换</span>
+      </div>
+      <h1>MuNET → RinNET 存档转换工具</h1>
+      <div class="notice">
+        <strong>使用前提醒</strong>
+        仅适用于中二节奏 CHUNITHM (SDHD) 的 MuNET 导出 JSON。全部解析与转换均在你的浏览器本地完成，不会上传任何文件或卡号。
+      </div>
+    </header>
+
+    <section id="danger-zone" class="danger-zone" role="alert">
+      <p><span role="img" aria-label="警告">⚠️</span> <span class="danger-text">转换前必须先备份 RinNET 和 MuNET 的存档，切勿删除旧存档！</span> <span aria-hidden="true">⚠️</span></p>
+      <p><span role="img" aria-label="警告">⚠️</span> <span class="danger-text">转换前必须先备份 RinNET 和 MuNET 的存档，切勿删除旧存档！</span> <span aria-hidden="true">⚠️</span></p>
+      <p><span role="img" aria-label="警告">⚠️</span> <span class="danger-text">转换前必须先备份 RinNET 和 MuNET 的存档，切勿删除旧存档！</span> <span aria-hidden="true">⚠️</span></p>
+    </section>
+
+    <section class="card">
+      <form id="converter-form" novalidate>
+        <div class="field">
+          <span class="field-title">1. 选择或拖入 MuNET 存档 (.json)</span>
+          <div id="dropzone" class="dropzone">
+            <input type="file" id="file-input" accept=".json,application/json" aria-label="选择 MuNET JSON 存档文件">
+            <span id="dropzone-main" class="dropzone-main">点击选择文件，或将 munet.json 拖到此处</span>
+            <span id="dropzone-sub" class="dropzone-sub">支持 UTF-8 / UTF-8 BOM 编码的 JSON 文件</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="access-code">2. 填入目标 20 位 Aime 卡号 (accessCode)</label>
+          <span id="access-code-hint" class="hint">请填写目标 RinNET 账号的 20 位纯数字卡号（仅写入导出文件，不上传网络）。</span>
+          <input
+            type="text"
+            id="access-code"
+            name="accessCode"
+            required
+            pattern="\d{20}"
+            inputmode="numeric"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="例如：12345678901234567890"
+            aria-describedby="access-code-hint"
+            data-error="access-code-error"
+          >
+          <div id="access-code-error" class="error-msg">
+            <span role="img" aria-label="错误">❌</span> 请输入 20 位纯数字 Aime 卡号（或在下方高级选项中勾选跳过校验）。
+          </div>
+          <span id="digit-counter" class="digit-counter">当前长度：0 / 20</span>
+        </div>
+
+        <details class="advanced">
+          <summary>高级选项（时区与校验设置）</summary>
+          <div class="advanced-body">
+            <div class="field">
+              <label for="tz-offset">目标时区偏移（UTC 小时，默认 8 为东八区）</label>
+              <span id="tz-offset-hint" class="hint">用于将带时区偏移的 userPlayDate（如 +09:00）转换至 RinNET 本地时间。</span>
+              <input
+                type="number"
+                id="tz-offset"
+                name="tzOffset"
+                value="8"
+                min="-12"
+                max="14"
+                step="1"
+                required
+                aria-describedby="tz-offset-hint"
+                data-error="tz-offset-error"
+              >
+              <div id="tz-offset-error" class="error-msg">
+                <span role="img" aria-label="错误">❌</span> 请输入 -12 到 14 之间的整数时区偏移。
+              </div>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="force-code">
+              <span>跳过 20 位纯数字卡号校验（仅在特殊测试卡号时勾选）</span>
+            </label>
+          </div>
+        </details>
+
+        <div class="actions">
+          <button type="submit" id="convert-btn" class="primary">转换并下载 RinNET 存档</button>
+          <button type="button" id="redownload-btn" class="secondary" hidden>重新下载上次结果</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="result-section" class="card" hidden>
+      <div id="result-banner" class="status-banner" role="status"></div>
+      <ul id="result-summary" class="summary-list"></ul>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    // === CORE_CONVERTER_START ===
+    const NAIVE_OR_Z_DT_RE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?Z?$/;
+    const OFFSET_DT_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?([+-])(\d{2}):(\d{2})$/;
+
+    const TOP_LEVEL_RENAMES = {
+      userCmissionList: "userCMissionList",
+      userCmissionProgressList: "userCMissionProgressList",
+      userPrintStateList: "userCardPrintStateList",
+    };
+    const TOP_LEVEL_DROPS = new Set(["userRegionList"]);
+
+    const USER_DATA_DROPS = new Set([
+      "id",
+      "aimeCardId",
+      "aimeCard",
+      "lastLoginDate",
+      "banState",
+      "totalScore",
+    ]);
+    const USER_GAME_OPTION_DROPS = new Set(["id", "userId", "user"]);
+    const DEFAULT_ITEM_DROPS = new Set(["id", "userId", "user"]);
+    const ACTIVITY_ITEM_DROPS = new Set(["userId", "user"]);
+    const PLAYLOG_ITEM_DROPS = new Set([
+      "id",
+      "userId",
+      "user",
+      "isFirstPlay",
+      "prevBestScore",
+    ]);
+    const CHARGE_DATE_FIELDS = ["paramDate", "purchaseDate", "validDate"];
+
+    function isPlainObject(value) {
+      return value !== null && typeof value === "object" && !Array.isArray(value);
+    }
+
+    function pad2(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function maskAccessCode(code) {
+      if (code.length < 8) {
+        return "*".repeat(code.length);
+      }
+      return `${code.slice(0, 4)}${"*".repeat(code.length - 8)}${code.slice(-4)}`;
+    }
+
+    function normalizeNaiveZDatetime(value) {
+      if (typeof value !== "string" || value.length === 0) {
+        return value;
+      }
+      const match = NAIVE_OR_Z_DT_RE.exec(value);
+      if (match) {
+        return match[1];
+      }
+      throw new Error(`Unsupported naive/Z datetime format: ${JSON.stringify(value)}`);
+    }
+
+    function normalizeOffsetDatetime(value, tzOffsetHours) {
+      if (typeof value !== "string" || value.length === 0) {
+        return value;
+      }
+      const match = OFFSET_DT_RE.exec(value);
+      if (match) {
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        const day = Number(match[3]);
+        const hour = Number(match[4]);
+        const minute = Number(match[5]);
+        const second = Number(match[6]);
+        const sign = match[7] === "+" ? 1 : -1;
+        const offHour = Number(match[8]);
+        const offMinute = Number(match[9]);
+
+        const utcMs =
+          Date.UTC(year, month - 1, day, hour, minute, second) -
+          sign * (offHour * 60 + offMinute) * 60000;
+        const target = new Date(utcMs + tzOffsetHours * 3600000);
+
+        return (
+          `${target.getUTCFullYear()}-${pad2(target.getUTCMonth() + 1)}-${pad2(target.getUTCDate())}` +
+          `T${pad2(target.getUTCHours())}:${pad2(target.getUTCMinutes())}:${pad2(target.getUTCSeconds())}`
+        );
+      }
+      return normalizeNaiveZDatetime(value);
+    }
+
+    function cleanUserData(userData, accessCode, stats) {
+      const cleaned = { accessCode };
+      for (const [key, rawVal] of Object.entries(userData)) {
+        if (key === "accessCode") {
+          continue;
+        }
+        if (USER_DATA_DROPS.has(key) || key.startsWith("chusan")) {
+          stats.droppedUserDataKeys.push(key);
+          continue;
+        }
+        let val = rawVal;
+        if (
+          typeof val === "string" &&
+          (key === "eventWatchedDate" ||
+            key === "firstPlayDate" ||
+            key === "lastPlayDate" ||
+            (key.endsWith("Date") && val.includes("T")))
+        ) {
+          const normalized = normalizeNaiveZDatetime(val);
+          if (normalized !== val) {
+            stats.normalizedDates += 1;
+          }
+          val = normalized;
+        }
+        cleaned[key] = val;
+      }
+
+      if (!Object.prototype.hasOwnProperty.call(cleaned, "rankUpChallengeResults")) {
+        cleaned.rankUpChallengeResults = null;
+      }
+      return cleaned;
+    }
+
+    function cleanDictStripKeys(item, dropKeys) {
+      let removed = 0;
+      const cleaned = {};
+      for (const [key, val] of Object.entries(item)) {
+        if (dropKeys.has(key)) {
+          removed += 1;
+          continue;
+        }
+        cleaned[key] = val;
+      }
+      return { cleaned, removed };
+    }
+
+    function cleanListItems(listName, items, tzOffsetHours, stats) {
+      let dropKeys = DEFAULT_ITEM_DROPS;
+      if (listName === "userActivityList") {
+        dropKeys = ACTIVITY_ITEM_DROPS;
+      } else if (listName === "userPlaylogList") {
+        dropKeys = PLAYLOG_ITEM_DROPS;
+      }
+
+      const cleanedItems = [];
+      for (let idx = 0; idx < items.length; idx += 1) {
+        const item = items[idx];
+        if (!isPlainObject(item)) {
+          throw new TypeError(`${listName}[${idx}] expected object`);
+        }
+
+        const { cleaned, removed } = cleanDictStripKeys(item, dropKeys);
+        stats.droppedItemFields += removed;
+
+        const handledDateFields = new Set();
+        if (listName === "userChargeList") {
+          for (const field of CHARGE_DATE_FIELDS) {
+            if (typeof cleaned[field] === "string") {
+              const normalized = normalizeNaiveZDatetime(cleaned[field]);
+              if (normalized !== cleaned[field]) {
+                stats.normalizedDates += 1;
+              }
+              cleaned[field] = normalized;
+              handledDateFields.add(field);
+            }
+          }
+        } else if (listName === "userPlaylogList") {
+          if (typeof cleaned.playDate === "string") {
+            const normalized = normalizeNaiveZDatetime(cleaned.playDate);
+            if (normalized !== cleaned.playDate) {
+              stats.normalizedDates += 1;
+            }
+            cleaned.playDate = normalized;
+            handledDateFields.add("playDate");
+          }
+          if (typeof cleaned.userPlayDate === "string") {
+            const normalized = normalizeOffsetDatetime(cleaned.userPlayDate, tzOffsetHours);
+            if (normalized !== cleaned.userPlayDate) {
+              stats.normalizedDates += 1;
+            }
+            cleaned.userPlayDate = normalized;
+            handledDateFields.add("userPlayDate");
+          }
+          if (!Object.prototype.hasOwnProperty.call(cleaned, "monthPoint")) {
+            cleaned.monthPoint = 0;
+          }
+          if (!Object.prototype.hasOwnProperty.call(cleaned, "eventPoint")) {
+            cleaned.eventPoint = 0;
+          }
+        }
+
+        for (const [field, val] of Object.entries(cleaned)) {
+          if (
+            !handledDateFields.has(field) &&
+            field.endsWith("Date") &&
+            typeof val === "string" &&
+            val.includes("T")
+          ) {
+            let normalized;
+            if (OFFSET_DT_RE.test(val)) {
+              normalized = normalizeOffsetDatetime(val, tzOffsetHours);
+            } else if (NAIVE_OR_Z_DT_RE.test(val)) {
+              normalized = normalizeNaiveZDatetime(val);
+            } else {
+              continue;
+            }
+            if (normalized !== val) {
+              stats.normalizedDates += 1;
+            }
+            cleaned[field] = normalized;
+          }
+        }
+
+        cleanedItems.push(cleaned);
+      }
+      return cleanedItems;
+    }
+
+    function convertSave(data, accessCode, tzOffsetHours = 8) {
+      if (!isPlainObject(data)) {
+        throw new TypeError("顶层 JSON 必须是对象结构。");
+      }
+
+      const gameId = Object.prototype.hasOwnProperty.call(data, "gameId")
+        ? data.gameId
+        : undefined;
+      if (gameId !== undefined && gameId !== null && gameId !== "SDHD") {
+        throw new Error(
+          `仅支持中二节奏 CHUNITHM (SDHD) 存档，当前文件 gameId=${JSON.stringify(gameId)}。`
+        );
+      }
+
+      if (!isPlainObject(data.userData)) {
+        throw new Error("存档中缺少有效的 userData 对象。");
+      }
+
+      const stats = {
+        droppedTopKeys: [],
+        renamedTopKeys: {},
+        droppedUserDataKeys: [],
+        droppedItemFields: 0,
+        normalizedDates: 0,
+        listCounts: {},
+      };
+
+      const converted = {
+        gameId: gameId !== undefined && gameId !== null ? gameId : "SDHD",
+      };
+      converted.userData = cleanUserData(data.userData, accessCode, stats);
+
+      for (const [key, val] of Object.entries(data)) {
+        if (key === "gameId" || key === "userData") {
+          continue;
+        }
+        if (TOP_LEVEL_DROPS.has(key)) {
+          stats.droppedTopKeys.push(key);
+          continue;
+        }
+
+        const targetKey = TOP_LEVEL_RENAMES[key] || key;
+        if (targetKey !== key) {
+          stats.renamedTopKeys[key] = targetKey;
+        }
+
+        if (key === "userGameOption") {
+          if (!isPlainObject(val)) {
+            throw new TypeError("userGameOption 必须是对象。");
+          }
+          const { cleaned, removed } = cleanDictStripKeys(val, USER_GAME_OPTION_DROPS);
+          stats.droppedItemFields += removed;
+          converted[targetKey] = cleaned;
+        } else if (Array.isArray(val)) {
+          const cleanedList = cleanListItems(targetKey, val, tzOffsetHours, stats);
+          converted[targetKey] = cleanedList;
+          stats.listCounts[targetKey] = cleanedList.length;
+        } else {
+          converted[targetKey] = val;
+        }
+      }
+
+      return { converted, stats };
+    }
+    // === CORE_CONVERTER_END ===
+
+    // Form validation & ARIA synchronization (validate-input-after-interaction)
+    const linkError = (el, shown) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute("aria-describedby") || "")
+        .split(/\s+/)
+        .filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+      else el.removeAttribute("aria-describedby");
+    };
+
+    const announcer = document.createElement("div");
+    announcer.setAttribute("aria-live", "polite");
+    announcer.classList.add("visually-hidden");
+    document.body.append(announcer);
+    let announceTimer;
+    let announcedField;
+
+    const spokenText = (node) => {
+      const copy = node.cloneNode(true);
+      copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+      copy
+        .querySelectorAll('[role="img"][aria-label]')
+        .forEach((n) => n.replaceWith(`${n.getAttribute("aria-label")}: `));
+      return copy.textContent.replace(/\s+/g, " ").trim();
+    };
+
+    const announceError = (el) => {
+      const error = document.getElementById(el.dataset.error);
+      if (!error) return;
+      const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : "";
+      clearTimeout(announceTimer);
+      announcer.textContent = "";
+      announcedField = el;
+      announceTimer = setTimeout(() => {
+        announcer.textContent = label + spokenText(error);
+      }, 500);
+    };
+
+    const supportsUserInvalid = CSS.supports("selector(:user-invalid)");
+    const dirtyState = new WeakMap();
+    const flagged = new WeakSet();
+    const announced = new WeakSet();
+
+    const syncFieldValidation = (el, announce = false) => {
+      if (!el.matches?.("input, select, textarea")) return;
+      if (el.type === "file" || el.type === "checkbox") return;
+
+      let invalid = false;
+      if (supportsUserInvalid) {
+        invalid = el.matches(":user-invalid");
+      } else {
+        const state = dirtyState.get(el);
+        if (state && state.hasInteracted && state.hasBlurred) {
+          invalid = !el.validity.valid;
+          el.classList.toggle("user-invalid-fallback", invalid);
+          el.classList.toggle("user-valid-fallback", !invalid);
+        } else {
+          el.classList.remove("user-invalid-fallback", "user-valid-fallback");
+        }
+      }
+
+      if (invalid) {
+        if (announce && !announced.has(el)) {
+          announceError(el);
+          announced.add(el);
+        }
+        el.setAttribute("aria-invalid", "true");
+        linkError(el, true);
+        flagged.add(el);
+      } else if (flagged.has(el) || el.getAttribute("aria-invalid") !== "true") {
+        el.setAttribute("aria-invalid", "false");
+        linkError(el, false);
+        flagged.delete(el);
+        announced.delete(el);
+        if (announcedField === el) {
+          clearTimeout(announceTimer);
+          announcer.textContent = "";
+        }
+      }
+    };
+
+    document.querySelectorAll("input, select, textarea").forEach((el) => {
+      if (el.type !== "file" && el.type !== "checkbox") {
+        syncFieldValidation(el);
+      }
+    });
+
+    document.addEventListener(
+      "blur",
+      (e) => {
+        const el = e.target;
+        if (!supportsUserInvalid && el.matches?.("input, select, textarea")) {
+          const state = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+          state.hasBlurred = true;
+          dirtyState.set(el, state);
+        }
+        syncFieldValidation(el, true);
+      },
+      true
+    );
+
+    document.addEventListener("input", (e) => {
+      const el = e.target;
+      if (!supportsUserInvalid && el.matches?.("input, select, textarea")) {
+        const state = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+        state.hasInteracted = true;
+        dirtyState.set(el, state);
+      }
+      if (el.hasAttribute?.("aria-invalid")) {
+        syncFieldValidation(el);
+      }
+    });
+
+    document.addEventListener(
+      "change",
+      (e) => {
+        const el = e.target;
+        if (!supportsUserInvalid && el.matches?.("input, select, textarea")) {
+          const state = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+          state.hasInteracted = true;
+          dirtyState.set(el, state);
+        }
+        syncFieldValidation(el, true);
+      },
+      true
+    );
+
+    document.addEventListener(
+      "invalid",
+      (e) => {
+        const el = e.target;
+        if (!supportsUserInvalid) {
+          dirtyState.set(el, { hasInteracted: true, hasBlurred: true });
+        }
+        announced.add(el);
+        syncFieldValidation(el);
+      },
+      true
+    );
+
+    document.addEventListener(
+      "reset",
+      (e) => {
+        setTimeout(() => {
+          [...e.target.elements].forEach((el) => {
+            dirtyState.delete(el);
+            el.classList.remove("user-invalid-fallback", "user-valid-fallback");
+            syncFieldValidation(el);
+          });
+        });
+      },
+      true
+    );
+
+    // Application UI logic
+    const form = document.getElementById("converter-form");
+    const dropzone = document.getElementById("dropzone");
+    const dropzoneMain = document.getElementById("dropzone-main");
+    const dropzoneSub = document.getElementById("dropzone-sub");
+    const fileInput = document.getElementById("file-input");
+    const accessCodeInput = document.getElementById("access-code");
+    const digitCounter = document.getElementById("digit-counter");
+    const tzOffsetInput = document.getElementById("tz-offset");
+    const forceCodeCheckbox = document.getElementById("force-code");
+    const redownloadBtn = document.getElementById("redownload-btn");
+    const resultSection = document.getElementById("result-section");
+    const resultBanner = document.getElementById("result-banner");
+    const resultSummary = document.getElementById("result-summary");
+
+    let loadedFileName = "";
+    let loadedData = null;
+    let lastBlobUrl = null;
+    let lastDownloadName = "";
+
+    function showBanner(message, isError, summaryItems = []) {
+      resultSection.hidden = false;
+      resultBanner.textContent = message;
+      resultBanner.classList.toggle("is-error", isError);
+      resultBanner.classList.toggle("is-ok", !isError);
+      resultSummary.innerHTML = "";
+      for (const item of summaryItems) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        resultSummary.append(li);
+      }
+    }
+
+    function updateDigitCounter() {
+      const len = accessCodeInput.value.trim().length;
+      digitCounter.textContent = `当前长度：${len} / 20`;
+    }
+
+    function triggerDownload(url, filename) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.append(a);
+      a.click();
+      a.remove();
+    }
+
+    async function handleSelectedFile(file) {
+      if (!file) return;
+      loadedFileName = file.name;
+      loadedData = null;
+      dropzone.classList.remove("is-loaded");
+
+      try {
+        const rawText = await file.text();
+        const cleanedText = rawText.replace(/^\uFEFF/, "");
+        const parsed = JSON.parse(cleanedText);
+        if (!isPlainObject(parsed)) {
+          throw new Error("顶层 JSON 必须是对象结构。");
+        }
+        if (parsed.gameId !== undefined && parsed.gameId !== null && parsed.gameId !== "SDHD") {
+          throw new Error(`仅支持中二节奏 CHUNITHM (SDHD) 存档，当前 gameId=${JSON.stringify(parsed.gameId)}。`);
+        }
+        loadedData = parsed;
+        dropzone.classList.add("is-loaded");
+        dropzoneMain.textContent = `已加载：${file.name}`;
+        const kb = (file.size / 1024).toFixed(1);
+        const playCount = parsed.userData?.playCount ?? "?";
+        dropzoneSub.textContent = `文件大小 ${kb} KB · gameId: ${parsed.gameId || "SDHD"} · playCount: ${playCount}`;
+        resultSection.hidden = true;
+      } catch (err) {
+        dropzoneMain.textContent = `文件读取失败：${file.name}`;
+        dropzoneSub.textContent = "请确认选择的是有效的 MuNET JSON 存档文件";
+        showBanner(`读取存档失败：${err.message}`, true);
+      }
+    }
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files?.[0]) {
+        handleSelectedFile(fileInput.files[0]);
+      }
+    });
+
+    ["dragenter", "dragover"].forEach((ev) => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.add("is-dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((ev) => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("is-dragover");
+      });
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) {
+        handleSelectedFile(file);
+      }
+    });
+
+    accessCodeInput.addEventListener("input", updateDigitCounter);
+
+    forceCodeCheckbox.addEventListener("change", () => {
+      if (forceCodeCheckbox.checked) {
+        accessCodeInput.removeAttribute("pattern");
+      } else {
+        accessCodeInput.setAttribute("pattern", "\\d{20}");
+      }
+      syncFieldValidation(accessCodeInput, true);
+    });
+
+    redownloadBtn.addEventListener("click", () => {
+      if (lastBlobUrl && lastDownloadName) {
+        triggerDownload(lastBlobUrl, lastDownloadName);
+      }
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      if (!loadedData) {
+        showBanner("请先选择或拖入有效的 MuNET JSON 存档文件。", true);
+        fileInput.focus();
+        return;
+      }
+
+      accessCodeInput.value = accessCodeInput.value.trim();
+      updateDigitCounter();
+
+      if (!form.checkValidity()) {
+        const firstInvalid = form.querySelector(":invalid");
+        if (firstInvalid) {
+          firstInvalid.focus();
+        }
+        return;
+      }
+
+      const accessCode = accessCodeInput.value;
+      const tzOffsetHours = Number.parseInt(tzOffsetInput.value, 10);
+
+      try {
+        const { converted, stats } = convertSave(loadedData, accessCode, tzOffsetHours);
+        const outputJson = `${JSON.stringify(converted, null, 4)}\n`;
+        const blob = new Blob([outputJson], { type: "application/json;charset=utf-8" });
+
+        if (lastBlobUrl) {
+          URL.revokeObjectURL(lastBlobUrl);
+        }
+        lastBlobUrl = URL.createObjectURL(blob);
+
+        const stem = loadedFileName.replace(/\.json$/i, "") || "munet";
+        lastDownloadName = `${stem}_rinnet.json`;
+        triggerDownload(lastBlobUrl, lastDownloadName);
+        redownloadBtn.hidden = false;
+
+        const summary = [
+          `输出文件名：${lastDownloadName}`,
+          `写入卡号：${maskAccessCode(accessCode)}（文件内已写入完整卡号）`,
+          `移除 userData 冗余字段（${stats.droppedUserDataKeys.length} 个）：${stats.droppedUserDataKeys.join(", ") || "无"}`,
+          `移除顶层冗余字段：${stats.droppedTopKeys.join(", ") || "无"}`,
+          `重命名顶层列表：${
+            Object.entries(stats.renamedTopKeys)
+              .map(([k, v]) => `${k} → ${v}`)
+              .join("，") || "无"
+          }`,
+          `剥离 ORM 字段总数：${stats.droppedItemFields}`,
+          `规范化时间戳总数：${stats.normalizedDates}`,
+          `主要列表条数：userPlaylogList=${stats.listCounts.userPlaylogList ?? 0}，userMusicDetailList=${stats.listCounts.userMusicDetailList ?? 0}，userCharacterList=${stats.listCounts.userCharacterList ?? 0}`,
+        ];
+        showBanner("转换成功！已自动开始下载 RinNET 存档。", false, summary);
+      } catch (err) {
+        showBanner(`转换失败：${err.message}`, true);
+      }
+    });
+
+    // Click danger-zone 3 times to toggle diagonal scrolling warning background
+    (() => {
+      const dangerZone = document.getElementById("danger-zone");
+      const bgWall = document.getElementById("bg-warning-wall");
+      const bgCanvas = document.getElementById("bg-warning-canvas");
+      if (!dangerZone || !bgWall || !bgCanvas) return;
+
+      let clickCount = 0;
+      let populated = false;
+
+      const populateBackground = () => {
+        if (populated) return;
+        populated = true;
+        const rowCount = 28;
+        const repeatPerHalf = 5;
+        const fragment = document.createDocumentFragment();
+
+        const buildItem = () => {
+          const span = document.createElement("span");
+          span.className = "bg-warning-item";
+          span.innerHTML =
+            '<span class="danger-text">转换前必须先备份 RinNET 和 MuNET 的存档，切勿删除旧存档！</span>';
+          return span;
+        };
+
+        for (let r = 0; r < rowCount; r += 1) {
+          const row = document.createElement("div");
+          row.className = r % 2 === 1 ? "bg-warning-row is-reverse" : "bg-warning-row";
+          const track = document.createElement("div");
+          track.className = "bg-warning-track";
+
+          for (let half = 0; half < 2; half += 1) {
+            for (let i = 0; i < repeatPerHalf; i += 1) {
+              track.append(buildItem());
+            }
+          }
+          row.append(track);
+          fragment.append(row);
+        }
+        bgCanvas.append(fragment);
+      };
+
+      dangerZone.addEventListener("click", () => {
+        clickCount += 1;
+        if (clickCount >= 3) {
+          clickCount = 0;
+          populateBackground();
+          bgWall.hidden = !bgWall.hidden;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35474377/README.md)
 # MuNET → RinNET 存档转换工具 (CHUNITHM)
 
 > [!CAUTION]
